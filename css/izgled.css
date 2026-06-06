@@ -517,3 +517,16 @@ footer {
         color: #000 !important;
     }
 }
+
+.btn-login-nav {
+  background: #e8a020 !important;
+  color: white !important;
+  padding: 8px 16px !important;
+  border-radius: 6px !important;
+  font-weight: bold !important;
+}
+
+.btn-login-nav:hover {
+  background: #c98010 !important;
+  border-bottom: none !important;
+}
