@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija - Student Fun Zone</title>
+    <link rel="stylesheet" href="css/izgled.css">
+    <style>
+        .sfz-nav { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+        .sfz-nav button { padding:10px 18px; border:2px solid #1a3a6b; background:white; color:#1a3a6b; border-radius:8px; font-weight:bold; font-size:0.88rem; cursor:pointer; }
+        .sfz-nav button:hover, .sfz-nav button.aktivan { background:#1a3a6b; color:white; }
+        .sfz-sekcija { display:none; }
+        .sfz-sekcija.vidljiva { display:block; }
+        .wb-wrap { background:linear-gradient(135deg,#1a3a6b,#2563b0); border-radius:12px; padding:18px; display:flex; flex-direction:column; align-items:center; }
+        .wb-wrap h2 { color:#fff; margin-bottom:12px; }
+        .wb-bar { background:#fff; padding:10px 14px; border-radius:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; width:100%; }
+        .wb-bar label { font-size:0.83rem; font-weight:bold; color:#333; }
+        .wb-bar input[type=color] { width:34px; height:30px; border:1px solid #ccc; border-radius:4px; cursor:pointer; padding:1px; }
+        .wb-bar input[type=range] { width:80px; }
+        .wb-bar button { padding:7px 12px; border:none; border-radius:6px; background:#1a3a6b; color:#fff; font-size:0.82rem; font-weight:bold; cursor:pointer; }
+        .wb-bar button:hover { background:#2563b0; }
+        .wb-bar .ak { background:#e8a020; }
+        #wb-canvas { background:#fff; border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.3); touch-action:none; cursor:crosshair; max-width:100%; display:block; }
+        .vb-wrap { background:#e3d7b4; border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; }
+        .vb-wrap h2 { color:#4b382a; margin-bottom:10px; }
+        .vb-bar { background:rgba(255,255,255,0.95); padding:8px 12px; border-radius:10px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; width:100%; }
+        .vb-bar button { padding:6px 11px; border:none; border-radius:6px; background:#1a3a6b; color:#fff; font-size:0.81rem; font-weight:bold; cursor:pointer; }
+        .vb-bar button:hover { background:#2563b0; }
+        #vb-ploca { position:relative; width:100%; height:460px; background-image:url('slike/pluto.png'); background-size:cover; border-radius:10px; box-shadow:inset 0 4px 12px rgba(0,0,0,0.3); overflow:hidden; }
+        .vb-item { position:absolute; padding:8px; border-radius:8px; cursor:move; user-select:none; box-shadow:0 3px 8px rgba(0,0,0,0.25); z-index:10; }
+        .vb-item[contenteditable=true] { outline:none; min-width:90px; min-height:50px; font-size:13px; }
+        .c1{background:#fdfd96} .c2{background:#ffb6b9} .c3{background:#c6f1e7} .c4{background:#f6d6ad} .c5{background:#d4a5a5} .c6{background:#b5ead7}
+        .vb-citat-el { font-family:Georgia,serif; color:#4b382a; background:#fff5e6; font-style:italic; text-align:center; width:180px; font-size:12px; }
+        .vb-slika-el img { width:100px; height:auto; border-radius:6px; display:block; }
+        .xbtn { position:absolute; top:2px; right:4px; background:none; border:none; color:#b30000; font-size:15px; font-weight:bold; cursor:pointer; opacity:0; padding:0; line-height:1; z-index:20; }
+        .vb-item:hover .xbtn { opacity:1; }
+        .kb-wrap { background:linear-gradient(135deg,#1a3a6b,#2563b0); border-radius:12px; padding:18px; }
+        .kb-wrap h2 { color:#fff; text-align:center; margin-bottom:12px; }
+        .kb-btns { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:14px; }
+        .kb-btns button { padding:8px 14px; border:none; border-radius:6px; background:#fff; color:#1a3a6b; font-size:0.82rem; font-weight:bold; cursor:pointer; }
+        .kb-btns button:hover { background:#e8a020; color:#fff; }
+        .kb-tabla { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+        .kb-kol { background:rgba(255,255,255,0.97); width:240px; padding:12px; border-radius:10px; box-shadow:0 3px 12px rgba(0,0,0,0.2); min-height:340px; }
+        .kb-kol h3 { font-size:0.9rem; color:#1a3a6b; padding:6px 8px; border-radius:6px; margin-bottom:8px; border-left:4px solid; text-align:left; }
+        .h-todo{border-color:#e8a020;background:#fef9f0} .h-prog{border-color:#2563b0;background:#eff4ff} .h-done{border-color:#2d7a3a;background:#f0faf2}
+        .kb-broji { font-size:0.74rem; color:#888; text-align:right; margin-bottom:6px; }
+        .kb-lista { min-height:160px; padding:4px; border-radius:6px; transition:background 0.15s; }
+        .kb-lista.drag-over { background:rgba(37,99,176,0.12); }
+        .kb-task { background:#fff7a8; padding:8px 26px 8px 9px; margin:7px 0; border-radius:7px; cursor:grab; font-size:0.83rem; font-weight:bold; border-left:3px solid #e8a020; box-shadow:0 2px 5px rgba(0,0,0,0.1); position:relative; text-align:left; user-select:none; }
+        .kb-task:hover { transform:translateY(-1px); }
+        .kb-task.drag-active { opacity:0.4; }
+        .kb-del { position:absolute; top:4px; right:6px; background:none; border:none; color:#bbb; font-size:12px; font-weight:bold; cursor:pointer; padding:0; }
+        .kb-del:hover { color:#e74c3c; }
+        .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center; }
+        .modal-bg.open { display:flex; }
+        .modal-box { background:#fff; border-radius:12px; padding:26px 22px; width:340px; max-width:95vw; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.3); }
+        .modal-box h3 { color:#1a3a6b; margin-bottom:8px; }
+        .modal-box p { color:#666; font-size:0.86rem; margin-bottom:12px; }
+        .modal-box input { width:100%; padding:9px 12px; border:2px solid #ddd; border-radius:6px; font-size:0.92rem; margin-bottom:14px; font-family:Arial; box-sizing:border-box; }
+        .modal-box input:focus { outline:none; border-color:#1a3a6b; }
+        .modal-btns { display:flex; gap:10px; justify-content:center; }
+        .modal-btns button { padding:9px 20px; border:none; border-radius:6px; font-size:0.87rem; font-weight:bold; cursor:pointer; }
+        .btn-p { background:#1a3a6b; color:#fff; } .btn-p:hover { background:#2563b0; }
+        .btn-s { background:#e5e7eb; color:#333; } .btn-s:hover { background:#d1d5db; }
+        .btn-r { background:#e74c3c; color:#fff; } .btn-r:hover { background:#c0392b; }
+        .bingo-wrap { background:linear-gradient(135deg,#1a3a6b,#2563b0); border-radius:12px; padding:18px; text-align:center; }
+        .bingo-wrap h2 { color:#fff; margin-bottom:8px; }
+        .bingo-wrap p { color:rgba(255,255,255,0.85); font-size:0.88rem; margin-bottom:12px; }
+        #bingo-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; max-width:500px; margin:0 auto 12px; background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; }
+        .bingo-cell { background:rgba(255,255,255,0.92); color:#1a3a6b; border-radius:6px; padding:7px 3px; text-align:center; font-size:0.68rem; font-weight:bold; cursor:pointer; min-height:50px; display:flex; align-items:center; justify-content:center; line-height:1.3; }
+        .bingo-cell.oznacen { background:#e8a020; color:#fff; }
+        .bingo-cell.slobodan { background:#2d7a3a; color:#fff; cursor:default; }
+        #bingo-win { display:none; background:#e8a020; color:#fff; padding:12px 22px; border-radius:10px; font-size:1.1rem; font-weight:bold; margin-top:12px; }
+        .kviz-wrap { background:#f8fafc; border-radius:12px; padding:22px; max-width:560px; margin:0 auto; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+        .kviz-wrap h2 { color:#1a3a6b; margin-bottom:6px; }
+        #kviz-bar { background:#e2e8f0; border-radius:20px; height:7px; margin:10px 0; overflow:hidden; }
+        #kviz-fill { background:linear-gradient(90deg,#1a3a6b,#e8a020); height:100%; border-radius:20px; width:0%; transition:width 0.4s; }
+        #kviz-br { color:#888; font-size:0.86rem; margin-bottom:10px; }
+        #kviz-q { font-size:1rem; font-weight:bold; color:#1a3a6b; margin-bottom:16px; line-height:1.5; }
+        .kviz-opt { width:100%; padding:11px 14px; border:2px solid #e2e8f0; border-radius:8px; background:#f8fafc; color:#1a3a6b; font-size:0.87rem; font-weight:bold; cursor:pointer; text-align:left; margin-bottom:8px; display:block; }
+        .kviz-opt:hover { border-color:#1a3a6b; background:#eff4ff; }
+        .kviz-opt.tacno { background:#dcfce7; border-color:#2d7a3a; color:#2d7a3a; }
+        .kviz-opt.netacno { background:#fee2e2; border-color:#e74c3c; color:#e74c3c; }
+        #kviz-fb { display:none; margin-top:10px; padding:10px; border-radius:8px; font-weight:bold; font-size:0.88rem; }
+        #kviz-next { display:none; margin-top:14px; padding:10px 28px; border:none; border-radius:8px; background:#1a3a6b; color:#fff; font-weight:bold; font-size:0.9rem; cursor:pointer; }
+        #kviz-result { display:none; text-align:center; padding:16px 0; }
+        #kviz-score { font-size:2.8rem; font-weight:800; color:#e8a020; }
+        #kviz-restart { margin-top:12px; padding:10px 28px; border:none; border-radius:8px; background:#1a3a6b; color:#fff; font-weight:bold; cursor:pointer; }
+    </style>
+</head>
+<body>
+<header>
+    <a href="index.html"><img src="slike/logo-ipi.png" alt="IPI Akademija"></a>
+    <nav>
+        <ul>
+            <li><a href="index.html">O kursevima</a></li>
+            <li><a href="popis.html">Popis kurseva</a></li>
+            <li><a href="raspored.html">Raspored kurseva</a></li>
+            <li>
+                <a href="StudentFunZone.html" class="active">Student Fun Zone &#9662;</a>
+                <ul>
+                    <li><a href="StudentFunZone.html" onclick="pokaziSek('bingo');return false;">Bingo</a></li>
+                    <li><a href="StudentFunZone.html" onclick="pokaziSek('kviz');return false;">Kviz</a></li>
+                    <li><a href="StudentFunZone.html" onclick="pokaziSek('whiteboard');return false;">Interaktivni Whiteboard</a></li>
+                    <li><a href="StudentFunZone.html" onclick="pokaziSek('visionboard');return false;">Visual Board</a></li>
+                    <li><a href="StudentFunZone.html" onclick="pokaziSek('kanban');return false;">Kanban Board</a></li>
+                </ul>
+            </li>
+            <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+    </nav>
+</header>
+<article>
+    <h2>Student Fun Zone</h2>
+    <p style="color:#6b7280;margin-bottom:18px;font-size:0.95rem;">Odaberite jednu od aktivnosti ispod!</p>
+    <div class="sfz-nav">
+        <button id="btn-bingo"       onclick="pokaziSek('bingo')">Bingo</button>
+        <button id="btn-kviz"        onclick="pokaziSek('kviz')">Kviz</button>
+        <button id="btn-whiteboard"  onclick="pokaziSek('whiteboard')">Whiteboard</button>
+        <button id="btn-visionboard" onclick="pokaziSek('visionboard')">Visual Board</button>
+        <button id="btn-kanban"      onclick="pokaziSek('kanban')">Kanban Board</button>
+    </div>
+    <div id="sek-placeholder" class="sfz-sekcija vidljiva" style="text-align:center;padding:40px 20px;color:#6b7280;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">&#127918;</div>
+        <p><strong>Odaberite aktivnost iznad!</strong></p>
+    </div>
+    <div id="sek-bingo" class="sfz-sekcija">
+        <div class="bingo-wrap">
+            <h2>BINGO</h2>
+            <p>Kliknite na polja koja vas opisuju! Skupite 5 zaredom za BINGO!</p>
+            <div id="bingo-grid"></div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button onclick="resetBingo()" style="padding:8px 16px;border:none;border-radius:6px;background:#fff;color:#1a3a6b;font-weight:bold;cursor:pointer;">Nova igra</button>
+                <button onclick="window.print()" style="padding:8px 16px;border:none;border-radius:6px;background:#dc3545;color:#fff;font-weight:bold;cursor:pointer;">Snimi kao PDF</button>
+                <button onclick="otvoriMail('bingo')" style="padding:8px 16px;border:none;border-radius:6px;background:#e8a020;color:#fff;font-weight:bold;cursor:pointer;">Posalji mailom</button>
+            </div>
+            <div id="bingo-win">BINGO! Cestitamo!</div>
+        </div>
+    </div>
+    <div id="sek-kviz" class="sfz-sekcija">
+        <div class="kviz-wrap">
+            <h2>Web Programiranje Kviz</h2>
+            <div id="kviz-bar"><div id="kviz-fill"></div></div>
+            <div id="kviz-br"></div>
+            <div id="kviz-q"></div>
+            <div id="kviz-opts"></div>
+            <div id="kviz-fb"></div>
+            <button id="kviz-next" onclick="kvizSljedece()">Sljedece</button>
+            <div id="kviz-result">
+                <div id="kviz-score"></div>
+                <div id="kviz-msg"></div>
+                <button id="kviz-restart" onclick="kvizRestart()">Pokusaj ponovo</button>
+            </div>
+        </div>
+    </div>
+    <div id="sek-whiteboard" class="sfz-sekcija">
+        <div class="wb-wrap">
+            <h2>Interaktivni Whiteboard</h2>
+            <div class="wb-bar">
+                <label>Boja:</label>
+                <input type="color" id="wb-boja" value="#000000">
+                <label>Cetka:</label>
+                <input type="range" id="wb-vel" min="1" max="40" value="5" oninput="document.getElementById('wb-vprikaz').textContent=this.value">
+                <span id="wb-vprikaz" style="font-weight:bold;color:#1a3a6b;min-width:18px;">5</span>
+                <button id="wb-bcrtaj" class="ak" onclick="wbMod('crtaj')">Crtaj</button>
+                <button id="wb-bbrisi" onclick="wbMod('brisi')">Brisi</button>
+                <button onclick="wbOcisti()">Ocisti sve</button>
+                <button onclick="wbPNG()">Snimi PNG</button>
+                <button onclick="wbPDF()" style="background:#dc3545;">Snimi kao PDF</button>
+                <button onclick="otvoriMail('wb')" style="background:#e8a020;">Posalji mailom</button>
+            </div>
+            <canvas id="wb-canvas" width="800" height="460"></canvas>
+        </div>
+    </div>
+    <div id="sek-visionboard" class="sfz-sekcija">
+        <div class="vb-wrap">
+            <h2>Visual Board</h2>
+            <div class="vb-bar">
+                <button onclick="vbBiljeskica()">Post-It</button>
+                <button onclick="vbCitat()">Citat</button>
+                <button onclick="vbSlika()">Slika</button>
+                <button onclick="vbSnimi()" style="background:#2d7a3a;">Snimi</button>
+                <button onclick="vbUcitaj()" style="background:#7c5c2a;">Ucitaj</button>
+                <button onclick="vbOcisti()" style="background:#c0392b;">Ocisti</button>
+                <button onclick="vbPDF()" style="background:#dc3545;">Snimi kao PDF</button>
+                <button onclick="otvoriMail('vb')" style="background:#e8a020;">Posalji mailom</button>
+            </div>
+            <div id="vb-ploca"></div>
+        </div>
+    </div>
+    <div id="sek-kanban" class="sfz-sekcija">
+        <div class="kb-wrap">
+            <h2>Kanban Board</h2>
+            <div class="kb-btns">
+                <button onclick="kbOtvoriDodaj()">+ Dodaj zadatak</button>
+                <button onclick="kbSnimi()">Snimi</button>
+                <button onclick="kbOtvoriOcisti()">Ocisti plocu</button>
+                <button onclick="kbPDF()" style="background:#dc3545;color:#fff;">Snimi kao PDF</button>
+                <button onclick="otvoriMail('kb')" style="background:#e8a020;color:#fff;">Posalji mailom</button>
+            </div>
+            <div class="kb-tabla">
+                <div class="kb-kol"><h3 class="h-todo">To Do</h3><div class="kb-broji" id="kb-br-todo">0 zadataka</div><div class="kb-lista" id="kb-todo"></div></div>
+                <div class="kb-kol"><h3 class="h-prog">In Progress</h3><div class="kb-broji" id="kb-br-prog">0 zadataka</div><div class="kb-lista" id="kb-prog"></div></div>
+                <div class="kb-kol"><h3 class="h-done">Done</h3><div class="kb-broji" id="kb-br-done">0 zadataka</div><div class="kb-lista" id="kb-done"></div></div>
+            </div>
+        </div>
+    </div>
+</article>
+<footer>&copy; Internacionalna poslovno-informaciona akademija Tuzla</footer>
+<div class="modal-bg" id="m-mail">
+    <div class="modal-box">
+        <h3>Posalji mailom</h3>
+        <p>Unesite e-mail adresu.</p>
+        <input type="email" id="m-email" placeholder="vas@email.com">
+        <div class="modal-btns">
+            <button class="btn-p" onclick="posaljiMail()">Posalji</button>
+            <button class="btn-s" onclick="zatvoriModal('m-mail')">Ponisti</button>
+        </div>
+    </div>
+</div>
+<div class="modal-bg" id="m-dodaj">
+    <div class="modal-box">
+        <h3>Dodaj zadatak</h3>
+        <input type="text" id="m-zadatak" placeholder="Naziv zadatka..." maxlength="80">
+        <div class="modal-btns">
+            <button class="btn-p" onclick="kbDodaj()">Dodaj</button>
+            <button class="btn-s" onclick="zatvoriModal('m-dodaj')">Ponisti</button>
+        </div>
+    </div>
+</div>
+<div class="modal-bg" id="m-ocisti">
+    <div class="modal-box">
+        <h3>Ocisti plocu?</h3>
+        <p>Ova akcija brise sve zadatke.</p>
+        <div class="modal-btns">
+            <button class="btn-r" onclick="kbOcisti()">Da, obrisi</button>
+            <button class="btn-s" onclick="zatvoriModal('m-ocisti')">Ponisti</button>
+        </div>
+    </div>
+</div>
+<script src="js/sfz.js"></script>
+</body>
+</html>

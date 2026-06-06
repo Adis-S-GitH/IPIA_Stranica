@@ -1,0 +1,519 @@
+/* ========================================
+   IPI Akademija - Glavni CSS stil
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --primary: #1a3a6b;
+  --primary-light: #2563b0;
+  --accent: #e8a020;
+  --accent-hover: #c98010;
+  --bg: #f4f6fa;
+  --white: #ffffff;
+  --text: #2d3748;
+  --text-muted: #6b7280;
+  --border: #e2e8f0;
+  --shadow: 0 4px 20px rgba(26, 58, 107, 0.12);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --radius: 10px;
+  --header-height: 130px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  padding: 16px 40px 0;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.25);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+header a img {
+  height: 60px;
+  display: block;
+  margin-bottom: 12px;
+  transition: transform 0.2s;
+}
+
+header a img:hover {
+  transform: scale(1.04);
+}
+
+/* ===== NAVIGATION ===== */
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+nav ul li {
+  position: relative;
+}
+
+nav ul li a {
+  display: block;
+  padding: 12px 22px;
+  color: rgba(255,255,255,0.88);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+nav ul li a:hover,
+nav ul li a.active {
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+}
+
+/* Dropdown submenu */
+nav ul li ul {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--white);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  min-width: 220px;
+  flex-direction: column;
+  z-index: 200;
+  border-top: 3px solid var(--accent);
+}
+
+nav ul li:hover ul {
+  display: flex;
+}
+
+nav ul li ul li a {
+  color: var(--primary);
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 0;
+  font-size: 0.85rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+nav ul li ul li a:hover {
+  background: var(--bg);
+  color: var(--primary-light);
+}
+
+/* ===== ARTICLE / MAIN CONTENT ===== */
+article {
+  max-width: 900px;
+  width: 100%;
+  margin: 36px auto;
+  padding: 36px 40px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  flex: 1;
+}
+
+article h2 {
+  font-family: 'Merriweather', serif;
+  color: var(--primary);
+  font-size: 1.7rem;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--accent);
+}
+
+article h3 {
+  color: var(--primary-light);
+  margin: 22px 0 10px;
+  font-size: 1.1rem;
+}
+
+article p {
+  line-height: 1.75;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+article img {
+  max-width: 100%;
+  border-radius: var(--radius);
+  margin: 18px 0;
+  box-shadow: var(--shadow-sm);
+}
+
+article ul, article ol {
+  margin: 10px 0 16px 24px;
+  line-height: 1.8;
+}
+
+article ul li, article ol li {
+  margin-bottom: 6px;
+}
+
+article a {
+  color: var(--primary-light);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+article a:hover {
+  border-bottom-color: var(--primary-light);
+}
+
+/* ===== TABLE ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+
+table th {
+  background: var(--primary);
+  color: var(--white);
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 700;
+}
+
+table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+table tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+table tr:hover td {
+  background: #eef2f9;
+}
+
+/* ===== CONTACT FORM ===== */
+.contact-form {
+  margin-top: 28px;
+}
+
+.contact-form h3 {
+  color: var(--primary);
+  margin-bottom: 18px;
+  font-size: 1.15rem;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  transition: border-color 0.2s;
+  background: #fafbff;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary-light);
+  background: #fff;
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.btn-submit {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-submit:hover {
+  background: var(--primary-light);
+  transform: translateY(-1px);
+}
+
+/* ===== STUDENT FUN ZONE ===== */
+.sfz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.sfz-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-radius: var(--radius);
+  padding: 28px 18px;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+
+.sfz-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(26,58,107,0.25);
+  border-bottom: none;
+}
+
+.sfz-card .icon {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.sfz-card .label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* ===== IFRAME CONTENT AREA ===== */
+.sfz-iframe-wrapper {
+  margin-top: 24px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--border);
+}
+
+.sfz-iframe-wrapper iframe {
+  width: 100%;
+  height: 640px;
+  border: none;
+  display: block;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--primary);
+  color: rgba(255,255,255,0.75);
+  text-align: center;
+  padding: 18px 20px;
+  font-size: 0.85rem;
+  margin-top: auto;
+}
+
+/* ===== UTILITY BUTTONS ===== */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.btn-pdf, .btn-mail {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.btn-pdf {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-pdf:hover {
+  background: #b02a37;
+  transform: translateY(-1px);
+}
+
+.btn-mail {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-mail:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+/* ===== EMAIL MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 32px 28px;
+  width: 380px;
+  max-width: 95vw;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+.modal-box h3 {
+  color: var(--primary);
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+}
+
+.modal-box p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+.modal-box input[type="email"] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+  transition: border-color 0.2s;
+}
+
+.modal-box input[type="email"]:focus {
+  outline: none;
+  border-color: var(--primary-light);
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.modal-buttons button {
+  padding: 10px 26px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-send {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-send:hover {
+  background: var(--primary-light);
+}
+
+.btn-cancel {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+.btn-cancel:hover {
+  background: #d1d5db;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  header {
+    padding: 14px 18px 0;
+  }
+
+  nav ul {
+    flex-wrap: wrap;
+  }
+
+  nav ul li a {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+  }
+
+  article {
+    margin: 16px;
+    padding: 22px 18px;
+  }
+
+  .sfz-iframe-wrapper iframe {
+    height: 480px;
+  }
+}
+
+/* ===== PRINT / PDF STILOVI ===== */
+@media print {
+    header, nav, footer, .action-buttons, .modal-overlay {
+        display: none !important;
+    }
+    body {
+        background: white;
+    }
+    article {
+        box-shadow: none;
+        margin: 0;
+        padding: 20px;
+        max-width: 100%;
+    }
+    article h2 {
+        color: #000 !important;
+    }
+}

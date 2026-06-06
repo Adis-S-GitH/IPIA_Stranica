@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktivni Whiteboard - IPI Akademija</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a3a6b, #2563b0);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 14px;
+            font-size: 1.4rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .toolbar {
+            background: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            width: 100%;
+            max-width: 860px;
+        }
+
+        .toolbar label {
+            font-size: 0.85rem;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .toolbar input[type="color"] {
+            width: 36px;
+            height: 32px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 1px;
+            cursor: pointer;
+        }
+
+        .toolbar input[type="range"] {
+            width: 80px;
+        }
+
+        #brushSizeVal {
+            font-weight: bold;
+            color: #1a3a6b;
+            min-width: 20px;
+        }
+
+        .toolbar button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #1a3a6b;
+            color: #fff;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toolbar button:hover { background: #2563b0; }
+        .toolbar button.aktivan { background: #e8a020; }
+
+        canvas {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+            touch-action: none;
+            display: block;
+            cursor: crosshair;
+            max-width: 100%;
+        }
+
+        footer {
+            margin-top: 14px;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Modal */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-bg.otvoren { display: flex; }
+        .modal-kutija {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px 24px;
+            width: 340px;
+            max-width: 95vw;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+        }
+        .modal-kutija h3 { color: #1a3a6b; margin-bottom: 10px; }
+        .modal-kutija p { color: #666; font-size: 0.88rem; margin-bottom: 14px; }
+        .modal-kutija input[type="email"] {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+        }
+        .modal-kutija input:focus { outline: none; border-color: #1a3a6b; }
+        .modal-dugmici { display: flex; gap: 10px; justify-content: center; }
+        .modal-dugmici button {
+            padding: 9px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .dugme-posalji { background: #1a3a6b; color: #fff; }
+        .dugme-posalji:hover { background: #2563b0; }
+        .dugme-ponisti { background: #e5e7eb; color: #333; }
+        .dugme-ponisti:hover { background: #d1d5db; }
+    </style>
+</head>
+<body>
+
+<h1>✏️ Interaktivni Whiteboard</h1>
+
+<div class="toolbar">
+    <label>Boja:</label>
+    <input type="color" id="colorPicker" value="#000000">
+
+    <label>Četka:</label>
+    <input type="range" id="brushSize" min="1" max="40" value="5">
+    <span id="brushSizeVal">5</span>
+
+    <button id="btnCrtaj" class="aktivan" onclick="setMod('crtaj')">✏️ Crtaj</button>
+    <button id="btnBrisi" onclick="setMod('brisi')">🧹 Briši</button>
+    <button onclick="ocistiPlocu()">🗑️ Čista ploča</button>
+    <button onclick="snimiPNG()">💾 Snimi</button>
+    <button onclick="snimiPDF()" style="background:#dc3545;">📄 Snimi kao PDF</button>
+    <button onclick="otvoriModal()" style="background:#e8a020;">✉️ Pošalji mailom</button>
+</div>
+
+<canvas id="platno" width="860" height="520"></canvas>
+
+<footer>IPI Akademija &copy; 2025 | Interaktivni Whiteboard</footer>
+
+<!-- Email Modal -->
+<div class="modal-bg" id="mailModal">
+    <div class="modal-kutija">
+        <h3>📧 Pošalji sadržaj mailom</h3>
+        <p>Unesite e-mail adresu na koju želite poslati sadržaj stranice.</p>
+        <input type="email" id="emailUnos" placeholder="vas@email.com">
+        <div class="modal-dugmici">
+            <button class="dugme-posalji" onclick="posaljiMail()">Pošalji</button>
+            <button class="dugme-ponisti" onclick="zatvoriModal()">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var platno = document.getElementById('platno');
+    var ctx = platno.getContext('2d');
+    var crtam = false;
+    var mod = 'crtaj';
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 5;
+
+    function getPoz(e) {
+        var rect = platno.getBoundingClientRect();
+        var skalaX = platno.width / rect.width;
+        var skalaY = platno.height / rect.height;
+        if (e.touches && e.touches.length > 0) {
+            return {
+                x: (e.touches[0].clientX - rect.left) * skalaX,
+                y: (e.touches[0].clientY - rect.top) * skalaY
+            };
+        }
+        return {
+            x: (e.clientX - rect.left) * skalaX,
+            y: (e.clientY - rect.top) * skalaY
+        };
+    }
+
+    platno.addEventListener('mousedown', function(e) {
+        crtam = true;
+        var poz = getPoz(e);
+        ctx.beginPath();
+        ctx.moveTo(poz.x, poz.y);
+        e.preventDefault();
+    });
+
+    platno.addEventListener('mousemove', function(e) {
+        if (!crtam) return;
+        var poz = getPoz(e);
+        var vel = parseInt(document.getElementById('brushSize').value);
+
+        if (mod === 'brisi') {
+            ctx.clearRect(poz.x - vel * 2, poz.y - vel * 2, vel * 4, vel * 4);
+        } else {
+            ctx.lineWidth = vel;
+            ctx.strokeStyle = document.getElementById('colorPicker').value;
+            ctx.lineTo(poz.x, poz.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(poz.x, poz.y);
+        }
+        e.preventDefault();
+    });
+
+    platno.addEventListener('mouseup', function() { crtam = false; });
+    platno.addEventListener('mouseleave', function() { crtam = false; });
+
+    platno.addEventListener('touchstart', function(e) {
+        crtam = true;
+        var poz = getPoz(e);
+        ctx.beginPath();
+        ctx.moveTo(poz.x, poz.y);
+        e.preventDefault();
+    }, { passive: false });
+
+    platno.addEventListener('touchmove', function(e) {
+        if (!crtam) return;
+        var poz = getPoz(e);
+        var vel = parseInt(document.getElementById('brushSize').value);
+        if (mod === 'brisi') {
+            ctx.clearRect(poz.x - vel * 2, poz.y - vel * 2, vel * 4, vel * 4);
+        } else {
+            ctx.lineWidth = vel;
+            ctx.strokeStyle = document.getElementById('colorPicker').value;
+            ctx.lineTo(poz.x, poz.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(poz.x, poz.y);
+        }
+        e.preventDefault();
+    }, { passive: false });
+
+    platno.addEventListener('touchend', function() { crtam = false; });
+
+    document.getElementById('brushSize').addEventListener('input', function() {
+        document.getElementById('brushSizeVal').textContent = this.value;
+    });
+
+    function setMod(noviMod) {
+        mod = noviMod;
+        document.getElementById('btnCrtaj').classList.toggle('aktivan', noviMod === 'crtaj');
+        document.getElementById('btnBrisi').classList.toggle('aktivan', noviMod === 'brisi');
+        platno.style.cursor = noviMod === 'brisi' ? 'cell' : 'crosshair';
+    }
+
+    function ocistiPlocu() {
+        if (confirm('Da li ste sigurni da želite obrisati cijeli whiteboard?')) {
+            ctx.clearRect(0, 0, platno.width, platno.height);
+        }
+    }
+
+    function snimiPNG() {
+        var link = document.createElement('a');
+        link.download = 'whiteboard.png';
+        link.href = platno.toDataURL('image/png');
+        link.click();
+    }
+
+    function snimiPDF() {
+        var imgData = platno.toDataURL('image/png');
+        var w = window.open('', '_blank');
+        w.document.write('<html><head><title>Whiteboard</title></head><body style="margin:0;padding:0">');
+        w.document.write('<img src="' + imgData + '" style="max-width:100%;display:block">');
+        w.document.write('</body></html>');
+        w.document.close();
+        setTimeout(function() { w.print(); }, 600);
+    }
+
+    function otvoriModal() {
+        document.getElementById('mailModal').classList.add('otvoren');
+        document.getElementById('emailUnos').value = '';
+        setTimeout(function() { document.getElementById('emailUnos').focus(); }, 100);
+    }
+
+    function zatvoriModal() {
+        document.getElementById('mailModal').classList.remove('otvoren');
+    }
+
+    function posaljiMail() {
+        var email = document.getElementById('emailUnos').value.trim();
+        if (!email || email.indexOf('@') === -1) {
+            alert('Molimo unesite ispravnu e-mail adresu.');
+            return;
+        }
+        var predmet = encodeURIComponent('IPI Akademija - Interaktivni Whiteboard');
+        var tijelo = encodeURIComponent('Pozdrav!\n\nDijeljenje Interaktivnog Whiteboard alata.\n\nS postovanjem,\nIPI Akademija');
+        window.location.href = 'mailto:' + email + '?subject=' + predmet + '&body=' + tijelo;
+        zatvoriModal();
+    }
+
+    document.getElementById('mailModal').addEventListener('click', function(e) {
+        if (e.target === this) zatvoriModal();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kviz - IPI Akademija</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1a3a6b, #2563b0);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+        .quiz-box {
+            background: rgba(255,255,255,0.97);
+            border-radius: 18px;
+            padding: 34px 30px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        .quiz-box h1 { color: #1a3a6b; font-size: 1.6rem; margin-bottom: 6px; }
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 8px;
+            margin: 14px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #1a3a6b, #e8a020);
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.4s;
+        }
+        .q-number { color: #6b7280; font-size: 0.88rem; margin-bottom: 14px; }
+        .question {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #1a3a6b;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            background: #f8fafc;
+            color: #1a3a6b;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 13px 18px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #1a3a6b; background: #eff4ff; transform: translateX(4px); }
+        .option-btn.correct { background: #dcfce7; border-color: #2d7a3a; color: #2d7a3a; }
+        .option-btn.wrong { background: #fee2e2; border-color: #e74c3c; color: #e74c3c; }
+        .feedback {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.ok { background: #dcfce7; color: #2d7a3a; }
+        .feedback.err { background: #fee2e2; color: #e74c3c; }
+        .next-btn, .restart-btn {
+            margin-top: 18px;
+            background: #1a3a6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 32px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: none;
+        }
+        .next-btn.show, .restart-btn.show { display: inline-block; }
+        .next-btn:hover, .restart-btn:hover { background: #2563b0; }
+        .score-screen { display: none; }
+        .score-screen h2 { color: #1a3a6b; font-size: 1.6rem; margin-bottom: 10px; }
+        .score-screen .score-val { font-size: 3rem; font-weight: 800; color: #e8a020; }
+        .score-screen p { color: #6b7280; margin-top: 10px; font-size: 0.95rem; }
+        footer { margin-top: 20px; font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+    </style>
+</head>
+<body>
+
+<div class="quiz-box">
+    <div id="quizContent">
+        <h1>❓ Web Programiranje Kviz</h1>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="q-number" id="qNumber">Pitanje 1 od 10</div>
+        <div class="question" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Sljedeće →</button>
+    </div>
+    <div class="score-screen" id="scoreScreen">
+        <h2>🏆 Kviz završen!</h2>
+        <div class="score-val" id="finalScore"></div>
+        <p id="scoreMsg"></p>
+        <button class="restart-btn show" onclick="restartQuiz()">🔄 Pokušaj ponovo</button>
+    </div>
+</div>
+
+<footer>IPI Akademija &copy; 2025 | Kviz</footer>
+
+<script>
+const questions = [
+    { q: "Šta znači HTML?", opts: ["HyperText Markup Language", "High Tech Modern Language", "HyperText Messaging Language", "Home Tool Markup Language"], ans: 0 },
+    { q: "Koja CSS svojstvo se koristi za mijenjanje boje teksta?", opts: ["font-color", "text-color", "color", "foreground"], ans: 2 },
+    { q: "Koji HTML tag se koristi za kreiranje hiperveze?", opts: ["<link>", "<a>", "<href>", "<url>"], ans: 1 },
+    { q: "Šta je JavaScript?", opts: ["Programski jezik za baze podataka", "Jezik za stiliziranje web stranica", "Skriptni jezik za web stranice", "Markup jezik"], ans: 2 },
+    { q: "Koji CSS display vrijednost prikazuje elemente u redu?", opts: ["block", "flex", "inline", "grid"], ans: 2 },
+    { q: "Koji HTML tag se koristi za unos podataka u formi?", opts: ["<form>", "<input>", "<field>", "<data>"], ans: 1 },
+    { q: "Šta radi document.getElementById() u JavaScript-u?", opts: ["Kreira novi element", "Briše element", "Pronalazi element po ID-u", "Mijenja CSS"], ans: 2 },
+    { q: "Koji CSS selekt targetuje sve elemente klase 'box'?", opts: ["#box", "box", ".box", "*box"], ans: 2 },
+    { q: "Šta je localStorage?", opts: ["Pohrana na serveru", "Pohrana u browser-u", "Pohrana u bazu", "Cloud pohrana"], ans: 1 },
+    { q: "Koji event listener reaguje na klik miša?", opts: ["onhover", "onmouseenter", "onclick", "onpress"], ans: 2 }
+];
+
+let current = 0, score = 0, answered = false;
+
+function renderQuestion() {
+    const q = questions[current];
+    document.getElementById('qNumber').textContent = 'Pitanje ' + (current + 1) + ' od ' + questions.length;
+    document.getElementById('progressFill').style.width = ((current / questions.length) * 100) + '%';
+    document.getElementById('questionText').textContent = q.q;
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = (i + 1) + '. ' + opt;
+        btn.onclick = () => selectAnswer(i);
+        container.appendChild(btn);
+    });
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('nextBtn').className = 'next-btn';
+    answered = false;
+}
+
+function selectAnswer(i) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    btns[i].classList.add(i === q.ans ? 'correct' : 'wrong');
+    btns[q.ans].classList.add('correct');
+    const fb = document.getElementById('feedback');
+    if (i === q.ans) {
+        score++;
+        fb.textContent = '✅ Tačno! Odlično!';
+        fb.className = 'feedback show ok';
+    } else {
+        fb.textContent = '❌ Netačno. Tačan odgovor: ' + q.opts[q.ans];
+        fb.className = 'feedback show err';
+    }
+    document.getElementById('nextBtn').className = 'next-btn show';
+}
+
+function nextQuestion() {
+    current++;
+    if (current >= questions.length) {
+        showScore();
+    } else {
+        renderQuestion();
+    }
+}
+
+function showScore() {
+    document.getElementById('quizContent').style.display = 'none';
+    const sc = document.getElementById('scoreScreen');
+    sc.style.display = 'block';
+    document.getElementById('finalScore').textContent = score + ' / ' + questions.length;
+    const pct = (score / questions.length) * 100;
+    let msg = pct >= 80 ? '🌟 Odlično! Pravi web developer!' : pct >= 60 ? '👍 Dobro! Nastavi učiti!' : '💪 Treba malo više vježbe. Ne odustaj!';
+    document.getElementById('scoreMsg').textContent = msg;
+}
+
+function restartQuiz() {
+    current = 0; score = 0;
+    document.getElementById('quizContent').style.display = 'block';
+    document.getElementById('scoreScreen').style.display = 'none';
+    renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

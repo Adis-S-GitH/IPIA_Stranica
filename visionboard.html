@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Board - IPI Akademija</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #e3d7b4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin: 12px 0 0;
+            color: #4b382a;
+            font-size: 1.3rem;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.15);
+        }
+
+        .toolbar {
+            background: rgba(255,255,255,0.95);
+            padding: 8px 14px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px;
+        }
+
+        .toolbar button {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #1a3a6b;
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toolbar button:hover { background: #2563b0; }
+        .btn-snimi { background: #2d7a3a !important; }
+        .btn-snimi:hover { background: #236130 !important; }
+        .btn-ucitaj { background: #7c5c2a !important; }
+        .btn-ucitaj:hover { background: #614822 !important; }
+        .btn-ocisti { background: #c0392b !important; }
+        .btn-ocisti:hover { background: #96281b !important; }
+        .btn-pdf { background: #dc3545 !important; }
+        .btn-pdf:hover { background: #b02a37 !important; }
+        .btn-mail { background: #e8a020 !important; }
+        .btn-mail:hover { background: #c98010 !important; }
+
+        #ploca {
+            position: relative;
+            width: 95%;
+            flex-grow: 1;
+            background-image: url('slike/pluto.png');
+            background-size: cover;
+            background-repeat: no-repeat;
+            border-radius: 12px;
+            box-shadow: inset 0 4px 14px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .biljeskica, .citat, .slicica {
+            position: absolute;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: move;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            z-index: 10;
+        }
+
+        .biljeskica.b1 { background: #fdfd96; }
+        .biljeskica.b2 { background: #ffb6b9; }
+        .biljeskica.b3 { background: #c6f1e7; }
+        .biljeskica.b4 { background: #f6d6ad; }
+        .biljeskica.b5 { background: #d4a5a5; }
+        .biljeskica.b6 { background: #b5ead7; }
+
+        .biljeskica[contenteditable="true"] {
+            outline: none;
+            min-width: 100px;
+            min-height: 60px;
+            font-size: 13px;
+        }
+
+        .citat {
+            font-family: Georgia, serif;
+            color: #4b382a;
+            background: #fff5e6;
+            font-style: italic;
+            text-align: center;
+            width: 190px;
+            font-size: 13px;
+        }
+
+        .slicica img {
+            width: 110px;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .dugme-brisanja {
+            position: absolute;
+            top: 2px;
+            right: 5px;
+            background: none;
+            border: none;
+            color: #b30000;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0;
+            padding: 0;
+            line-height: 1;
+            z-index: 100;
+            transition: opacity 0.2s;
+        }
+        .biljeskica:hover .dugme-brisanja,
+        .citat:hover .dugme-brisanja,
+        .slicica:hover .dugme-brisanja { opacity: 1; }
+        .dugme-brisanja:hover { color: #ff0000; }
+
+        footer {
+            font-size: 11px;
+            color: #5b4636;
+            margin: 4px;
+        }
+
+        /* Modal */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-bg.otvoren { display: flex; }
+        .modal-kutija {
+            background: #fff;
+            border-radius: 12px;
+            padding: 26px 22px;
+            width: 340px;
+            max-width: 95vw;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+        }
+        .modal-kutija h3 { color: #1a3a6b; margin-bottom: 8px; }
+        .modal-kutija p { color: #666; font-size: 0.86rem; margin-bottom: 12px; }
+        .modal-kutija input[type="email"] {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+        }
+        .modal-kutija input:focus { outline: none; border-color: #1a3a6b; }
+        .modal-dugmici { display: flex; gap: 10px; justify-content: center; }
+        .modal-dugmici button {
+            padding: 9px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .dugme-posalji { background: #1a3a6b; color: #fff; }
+        .dugme-ponisti { background: #e5e7eb; color: #333; }
+    </style>
+</head>
+<body>
+
+<h1>📌 Visual Board</h1>
+
+<div class="toolbar">
+    <button onclick="dodajBiljesku()">📝 Post-It</button>
+    <button onclick="dodajCitat()">💬 Citat</button>
+    <button onclick="dodajSliku()">🖼️ Slika</button>
+    <button class="btn-snimi" onclick="snimiPlocu()">💾 Snimi</button>
+    <button class="btn-ucitaj" onclick="ucitajPlocu()">📂 Učitaj</button>
+    <button class="btn-ocisti" onclick="ocistiPlocu()">🗑️ Očisti ploču</button>
+    <button class="btn-pdf" onclick="snimiPDF()">📄 Snimi kao PDF</button>
+    <button class="btn-mail" onclick="otvoriModal()">✉️ Pošalji mailom</button>
+</div>
+
+<div id="ploca"></div>
+
+<footer>IPI Akademija &copy; 2025 | Visual Board</footer>
+
+<!-- Email Modal -->
+<div class="modal-bg" id="mailModal">
+    <div class="modal-kutija">
+        <h3>📧 Pošalji sadržaj mailom</h3>
+        <p>Unesite e-mail adresu na koju želite poslati sadržaj stranice.</p>
+        <input type="email" id="emailUnos" placeholder="vas@email.com">
+        <div class="modal-dugmici">
+            <button class="dugme-posalji" onclick="posaljiMail()">Pošalji</button>
+            <button class="dugme-ponisti" onclick="zatvoriModal()">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var ploca = document.getElementById('ploca');
+    var bojIdx = 0;
+    var boje = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+    var slikeArr = ['slike/slika1.png', 'slike/slika2.png', 'slike/slika3.png', 'slike/slika4.png'];
+    var slikaIdx = 0;
+    var citatiArr = [
+        '"Znanje je moc." — Francis Bacon',
+        '"Ucenje nikad ne iscrpljuje um." — Leonardo da Vinci',
+        '"Obrazovanje je najmocenije oruzje." — Nelson Mandela',
+        '"Buducnost pripada onima koji vjeruju u ljepotu svojih snova." — Eleanor Roosevelt',
+        '"Uspjeh je skup malih napora koji se ponavljaju." — Robert Collier'
+    ];
+    var citatIdx = 0;
+
+    function slucajnaPoz() {
+        var pw = ploca.offsetWidth || 600;
+        var ph = ploca.offsetHeight || 400;
+        return {
+            left: Math.floor(Math.random() * Math.max(pw - 200, 50)) + 'px',
+            top: Math.floor(Math.random() * Math.max(ph - 140, 30)) + 'px'
+        };
+    }
+
+    function omoguciVucenje(el) {
+        var vucim = false;
+        var pocX, pocY, origL, origT;
+
+        el.addEventListener('mousedown', function(e) {
+            if (e.target.classList.contains('dugme-brisanja')) return;
+            vucim = true;
+            pocX = e.clientX;
+            pocY = e.clientY;
+            origL = el.offsetLeft;
+            origT = el.offsetTop;
+            el.style.zIndex = 100;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!vucim) return;
+            var dx = e.clientX - pocX;
+            var dy = e.clientY - pocY;
+            el.style.left = (origL + dx) + 'px';
+            el.style.top = (origT + dy) + 'px';
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (vucim) { vucim = false; el.style.zIndex = 10; }
+        });
+    }
+
+    function dodajDugmeBrisanja(el) {
+        var btn = document.createElement('button');
+        btn.innerHTML = '&#x2715;';
+        btn.className = 'dugme-brisanja';
+        btn.title = 'Obriši';
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            el.parentNode.removeChild(el);
+        });
+        el.appendChild(btn);
+    }
+
+    function dodajBiljesku() {
+        var el = document.createElement('div');
+        el.className = 'biljeskica ' + boje[bojIdx % boje.length];
+        bojIdx++;
+        el.contentEditable = 'true';
+        el.textContent = 'Kliknite za uređivanje...';
+        el.addEventListener('click', function() {
+            if (this.textContent === 'Kliknite za uređivanje...') this.textContent = '';
+        });
+        var poz = slucajnaPoz();
+        el.style.left = poz.left;
+        el.style.top = poz.top;
+        dodajDugmeBrisanja(el);
+        omoguciVucenje(el);
+        ploca.appendChild(el);
+    }
+
+    function dodajCitat() {
+        var el = document.createElement('div');
+        el.className = 'citat';
+        el.contentEditable = 'true';
+        el.textContent = citatiArr[citatIdx % citatiArr.length];
+        citatIdx++;
+        var poz = slucajnaPoz();
+        el.style.left = poz.left;
+        el.style.top = poz.top;
+        dodajDugmeBrisanja(el);
+        omoguciVucenje(el);
+        ploca.appendChild(el);
+    }
+
+    function dodajSliku() {
+        var el = document.createElement('div');
+        el.className = 'slicica';
+        var img = document.createElement('img');
+        img.src = slikeArr[slikaIdx % slikeArr.length];
+        img.alt = 'Vision Board slika';
+        slikaIdx++;
+        el.appendChild(img);
+        var poz = slucajnaPoz();
+        el.style.left = poz.left;
+        el.style.top = poz.top;
+        dodajDugmeBrisanja(el);
+        omoguciVucenje(el);
+        ploca.appendChild(el);
+    }
+
+    function snimiPlocu() {
+        var stavke = [];
+        var elementi = ploca.querySelectorAll('.biljeskica, .citat, .slicica');
+        for (var i = 0; i < elementi.length; i++) {
+            var el = elementi[i];
+            var tip = el.classList.contains('slicica') ? 'slika' :
+                      el.classList.contains('citat') ? 'citat' : 'biljeskica';
+            var sadrzaj = tip === 'slika' ? el.querySelector('img').src : el.innerText.replace('✕', '').trim();
+            stavke.push({
+                tip: tip,
+                klase: el.className,
+                lijevo: el.style.left,
+                gore: el.style.top,
+                sadrzaj: sadrzaj
+            });
+        }
+        localStorage.setItem('ipiVisionBoard', JSON.stringify(stavke));
+        alert('Ploča je snimljena!');
+    }
+
+    function ucitajPlocu() {
+        var podaci = localStorage.getItem('ipiVisionBoard');
+        if (!podaci) { alert('Nema snimljenih podataka.'); return; }
+        ploca.innerHTML = '';
+        var stavke = JSON.parse(podaci);
+        for (var i = 0; i < stavke.length; i++) {
+            var s = stavke[i];
+            var el = document.createElement('div');
+            el.className = s.klase;
+            el.style.left = s.lijevo;
+            el.style.top = s.gore;
+            if (s.tip === 'slika') {
+                var img = document.createElement('img');
+                img.src = s.sadrzaj;
+                img.alt = 'slika';
+                el.appendChild(img);
+            } else {
+                el.contentEditable = 'true';
+                el.textContent = s.sadrzaj;
+            }
+            dodajDugmeBrisanja(el);
+            omoguciVucenje(el);
+            ploca.appendChild(el);
+        }
+        alert('Ploča je učitana!');
+    }
+
+    function ocistiPlocu() {
+        if (confirm('Da li ste sigurni da želite obrisati cijelu ploču?')) {
+            ploca.innerHTML = '';
+        }
+    }
+
+    function snimiPDF() {
+        var w = window.open('', '_blank');
+        var tekst = '<html><head><title>Visual Board</title></head><body style="margin:20px;font-family:Arial">';
+        tekst += '<h2>IPI Akademija - Visual Board</h2>';
+        tekst += '<p>Datum: ' + new Date().toLocaleDateString('bs') + '</p><hr>';
+        var elementi = ploca.querySelectorAll('.biljeskica, .citat');
+        for (var i = 0; i < elementi.length; i++) {
+            var sadrzaj = elementi[i].innerText.replace('✕', '').trim();
+            tekst += '<p style="margin:8px 0;padding:6px;background:#fffbe6;border-left:3px solid #e8a020">' + sadrzaj + '</p>';
+        }
+        tekst += '</body></html>';
+        w.document.write(tekst);
+        w.document.close();
+        setTimeout(function() { w.print(); }, 600);
+    }
+
+    function otvoriModal() {
+        document.getElementById('mailModal').classList.add('otvoren');
+        document.getElementById('emailUnos').value = '';
+        setTimeout(function() { document.getElementById('emailUnos').focus(); }, 100);
+    }
+
+    function zatvoriModal() {
+        document.getElementById('mailModal').classList.remove('otvoren');
+    }
+
+    function posaljiMail() {
+        var email = document.getElementById('emailUnos').value.trim();
+        if (!email || email.indexOf('@') === -1) {
+            alert('Molimo unesite ispravnu e-mail adresu.');
+            return;
+        }
+        var predmet = encodeURIComponent('IPI Akademija - Visual Board');
+        var tijelo = encodeURIComponent('Pozdrav!\n\nDijeljenje Visual Board alata.\n\nS postovanjem,\nIPI Akademija');
+        window.location.href = 'mailto:' + email + '?subject=' + predmet + '&body=' + tijelo;
+        zatvoriModal();
+    }
+
+    document.getElementById('mailModal').addEventListener('click', function(e) {
+        if (e.target === this) zatvoriModal();
+    });
+</script>
+</body>
+</html>

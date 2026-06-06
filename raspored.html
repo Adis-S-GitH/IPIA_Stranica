@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija - Raspored kurseva</title>
+    <link rel="stylesheet" href="css/izgled.css">
+</head>
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="slike/logo-ipi.png" alt="IPI Akademija">
+    </a>
+    <nav>
+        <ul>
+            <li><a href="index.html">O kursevima</a></li>
+            <li><a href="popis.html">Popis kurseva</a></li>
+            <li><a href="raspored.html" class="active">Raspored kurseva</a></li>
+                        <li>
+                <a href="StudentFunZone.html">Student Fun Zone &#9662;</a>
+                <ul>
+                    <li><a href="StudentFunZone.html#bingo">Bingo</a></li>
+                    <li><a href="StudentFunZone.html#kviz">Kviz</a></li>
+                    <li><a href="StudentFunZone.html#whiteboard">Interaktivni Whiteboard</a></li>
+                    <li><a href="StudentFunZone.html#visionboard">Visual Board</a></li>
+                    <li><a href="StudentFunZone.html#kanban">Kanban Board</a></li>
+                </ul>
+            </li>
+            <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+    </nav>
+</header>
+
+<article>
+    <h2>Raspored kurseva</h2>
+    <p>Objavljen je raspored kurseva za tekuću sezonu. Prijavite se na željeni kurs što prije jer su mjesta ograničena!</p>
+    <img src="slike/tecajevi2.jpg" alt="Raspored kurseva">
+
+    <table>
+        <tr>
+            <th>Kurs</th>
+            <th>Šifra</th>
+            <th>Početak</th>
+            <th>Sat</th>
+            <th>Trajanje</th>
+            <th>Učionica</th>
+        </tr>
+        <tr>
+            <td>Uporaba baza podataka (Access)</td>
+            <td>E504</td>
+            <td>Ponedjeljak, 15.09.2025.</td>
+            <td>09:00</td>
+            <td>4 × 4</td>
+            <td>Srce-A</td>
+        </tr>
+        <tr>
+            <td>Obrada teksta (Word)</td>
+            <td>E304</td>
+            <td>Ponedjeljak, 15.09.2025.</td>
+            <td>17:30</td>
+            <td>4 × 4</td>
+            <td>Srce-B</td>
+        </tr>
+        <tr>
+            <td>Wordionica ili kako oblikovati seminarski rad</td>
+            <td>R100</td>
+            <td>Četvrtak, 18.09.2025.</td>
+            <td>09:00</td>
+            <td>1 × 5</td>
+            <td>Srce-E1</td>
+        </tr>
+        <tr>
+            <td>Prezentacije (PowerPoint)</td>
+            <td>E604</td>
+            <td>Subota, 20.09.2025.</td>
+            <td>09:00</td>
+            <td>2 × 6</td>
+            <td>Srce-B</td>
+        </tr>
+        <tr>
+            <td>Proračunske tablice - napredna razina (Excel)</td>
+            <td>E414</td>
+            <td>Subota, 20.09.2025.</td>
+            <td>09:00</td>
+            <td>2 × 8</td>
+            <td>Srce-B</td>
+        </tr>
+        <tr>
+            <td>Baze podataka - napredna razina (Access)</td>
+            <td>E514</td>
+            <td>Ponedjeljak, 29.09.2025.</td>
+            <td>09:00</td>
+            <td>4 × 4</td>
+            <td>Srce-A</td>
+        </tr>
+        <tr>
+            <td>Exceliranje ili kako izraditi tablice, grafikone i formule</td>
+            <td>R200</td>
+            <td>Utorak, 30.09.2025.</td>
+            <td>09:00</td>
+            <td>1 × 5</td>
+            <td>Srce-E1</td>
+        </tr>
+        <tr>
+            <td>Osnove HTML i CSS-a</td>
+            <td>W101</td>
+            <td>Srijeda, 01.10.2025.</td>
+            <td>14:00</td>
+            <td>3 × 4</td>
+            <td>Lab-C</td>
+        </tr>
+        <tr>
+            <td>JavaScript za početnike</td>
+            <td>W201</td>
+            <td>Petak, 03.10.2025.</td>
+            <td>16:00</td>
+            <td>4 × 4</td>
+            <td>Lab-C</td>
+        </tr>
+    </table>
+
+    <div class="action-buttons">
+        <button class="btn-pdf" onclick="stampajPDF()">📄 Snimi kao PDF</button>
+        <button class="btn-mail" onclick="otvoriMailModal()">✉️ Pošalji mailom</button>
+    </div>
+</article>
+
+<!-- Email Modal -->
+<div class="modal-overlay" id="mailModal">
+    <div class="modal-box">
+        <h3>📧 Pošalji sadržaj mailom</h3>
+        <p>Unesite e-mail adresu na koju želite poslati sadržaj ove stranice.</p>
+        <input type="email" id="emailInput" placeholder="vas@email.com">
+        <div class="modal-buttons">
+            <button class="btn-send" onclick="posaljiMail()">Pošalji</button>
+            <button class="btn-cancel" onclick="zatvoriMailModal()">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<footer>&copy; Internacionalna poslovno-informaciona akademija Tuzla</footer>
+<script src="js/modal.js"></script>
+</body>
+</html>

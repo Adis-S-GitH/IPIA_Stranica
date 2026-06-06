@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board - IPI Akademija</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a3a6b, #2563b0);
+            min-height: 100vh;
+            padding: 16px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 14px;
+            font-size: 1.4rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dugmici {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .dugmici button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #1a3a6b;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .dugmici button:hover { background: #e8a020; color: #fff; }
+        .btn-pdf { background: #dc3545 !important; color: #fff !important; }
+        .btn-pdf:hover { background: #b02a37 !important; }
+        .btn-mail { background: #e8a020 !important; color: #fff !important; }
+        .btn-mail:hover { background: #c98010 !important; }
+
+        .tabla {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .kolona {
+            background: rgba(255,255,255,0.97);
+            width: 270px;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            min-height: 400px;
+        }
+
+        .kolona h2 {
+            font-size: 0.95rem;
+            color: #1a3a6b;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            text-align: left;
+        }
+
+        #kol-todo h2 { border-color: #e8a020; background: #fef9f0; }
+        #kol-progress h2 { border-color: #2563b0; background: #eff4ff; }
+        #kol-done h2 { border-color: #2d7a3a; background: #f0faf2; }
+
+        .lista-zadataka {
+            min-height: 200px;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+        .lista-zadataka.drag-over { background: rgba(37,99,176,0.1); }
+
+        .zadatak {
+            background: #fff7a8;
+            padding: 9px 28px 9px 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 0.86rem;
+            font-weight: bold;
+            border-left: 3px solid #e8a020;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            position: relative;
+            text-align: left;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+        .zadatak:hover { transform: translateY(-1px); }
+        .zadatak.povlacim { opacity: 0.4; transform: scale(1.03); }
+
+        .brisanje-zadatka {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+        .brisanje-zadatka:hover { color: #e74c3c; }
+
+        .broji {
+            font-size: 0.76rem;
+            color: #888;
+            text-align: right;
+            margin-bottom: 6px;
+        }
+
+        footer {
+            margin-top: 18px;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Modali */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-bg.otvoren { display: flex; }
+        .modal-kutija {
+            background: #fff;
+            border-radius: 12px;
+            padding: 26px 22px;
+            width: 340px;
+            max-width: 95vw;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+        }
+        .modal-kutija h3 { color: #1a3a6b; margin-bottom: 10px; }
+        .modal-kutija p { color: #666; font-size: 0.86rem; margin-top: 6px; margin-bottom: 14px; }
+        .modal-kutija input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 14px;
+        }
+        .modal-kutija input:focus { outline: none; border-color: #1a3a6b; }
+        .modal-dugmici { display: flex; gap: 10px; justify-content: center; }
+        .modal-dugmici button {
+            padding: 9px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-plavi { background: #1a3a6b; color: #fff; }
+        .btn-plavi:hover { background: #2563b0; }
+        .btn-sivi { background: #e5e7eb; color: #333; }
+        .btn-sivi:hover { background: #d1d5db; }
+        .btn-crveni { background: #e74c3c; color: #fff; }
+        .btn-crveni:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+<h1>📋 Kanban Board</h1>
+
+<div class="dugmici">
+    <button onclick="prikaziDodajModal()">➕ Dodaj zadatak</button>
+    <button onclick="snimiPlocu()">💾 Snimi</button>
+    <button onclick="prikaziOcistiModal()">🗑️ Očisti ploču</button>
+    <button class="btn-pdf" onclick="snimiPDF()">📄 Snimi kao PDF</button>
+    <button class="btn-mail" onclick="otvoriMailModal()">✉️ Pošalji mailom</button>
+</div>
+
+<div class="tabla">
+    <div class="kolona" id="kol-todo">
+        <h2>📝 To Do</h2>
+        <div class="broji" id="broji-todo">0 zadataka</div>
+        <div class="lista-zadataka" id="todo"></div>
+    </div>
+    <div class="kolona" id="kol-progress">
+        <h2>⚙️ In Progress</h2>
+        <div class="broji" id="broji-progress">0 zadataka</div>
+        <div class="lista-zadataka" id="progress"></div>
+    </div>
+    <div class="kolona" id="kol-done">
+        <h2>✅ Done</h2>
+        <div class="broji" id="broji-done">0 zadataka</div>
+        <div class="lista-zadataka" id="done"></div>
+    </div>
+</div>
+
+<footer>IPI Akademija &copy; 2025 | Kanban Board</footer>
+
+<!-- Modal: Dodaj zadatak -->
+<div class="modal-bg" id="dodajModal">
+    <div class="modal-kutija">
+        <h3>➕ Dodaj novi zadatak</h3>
+        <input type="text" id="unosZadatak" placeholder="Naziv zadatka..." maxlength="80">
+        <div class="modal-dugmici">
+            <button class="btn-plavi" onclick="dodajZadatak()">Dodaj</button>
+            <button class="btn-sivi" onclick="zatvoriModal('dodajModal')">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Očisti ploču -->
+<div class="modal-bg" id="ocistiModal">
+    <div class="modal-kutija">
+        <h3>⚠️ Očisti ploču</h3>
+        <p>Da li ste sigurni da želite obrisati sve zadatke? Ova akcija se ne može poništiti.</p>
+        <div class="modal-dugmici">
+            <button class="btn-crveni" onclick="ocistiPlocu()">Da, obriši sve</button>
+            <button class="btn-sivi" onclick="zatvoriModal('ocistiModal')">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Email -->
+<div class="modal-bg" id="mailModal">
+    <div class="modal-kutija">
+        <h3>📧 Pošalji sadržaj mailom</h3>
+        <p>Unesite e-mail adresu na koju želite poslati sadržaj Kanban ploče.</p>
+        <input type="email" id="emailUnos" placeholder="vas@email.com">
+        <div class="modal-dugmici">
+            <button class="btn-plavi" onclick="posaljiMail()">Pošalji</button>
+            <button class="btn-sivi" onclick="zatvoriModal('mailModal')">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var povlaceniZadatak = null;
+    var brojac = 0;
+
+    // Postavi drag-over evente na liste
+    var liste = document.querySelectorAll('.lista-zadataka');
+    for (var i = 0; i < liste.length; i++) {
+        liste[i].addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+        liste[i].addEventListener('dragleave', function() {
+            this.classList.remove('drag-over');
+        });
+        liste[i].addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            if (povlaceniZadatak) {
+                this.appendChild(povlaceniZadatak);
+                povlaceniZadatak.classList.remove('povlacim');
+                povlaceniZadatak = null;
+                azurirajBrojeve();
+                autoSnimi();
+            }
+        });
+    }
+
+    function kreirajZadatak(tekst, id) {
+        var el = document.createElement('div');
+        el.className = 'zadatak';
+        el.draggable = true;
+        el.id = id || ('z-' + (++brojac));
+
+        var tekstNode = document.createTextNode(tekst);
+        el.appendChild(tekstNode);
+
+        var btnBrisi = document.createElement('button');
+        btnBrisi.className = 'brisanje-zadatka';
+        btnBrisi.innerHTML = '&#x2715;';
+        btnBrisi.title = 'Obriši zadatak';
+        btnBrisi.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (confirm('Obrisati ovaj zadatak?')) {
+                el.parentNode.removeChild(el);
+                azurirajBrojeve();
+                autoSnimi();
+            }
+        });
+        el.appendChild(btnBrisi);
+
+        el.addEventListener('dragstart', function() {
+            povlaceniZadatak = this;
+            var self = this;
+            setTimeout(function() { self.classList.add('povlacim'); }, 0);
+        });
+        el.addEventListener('dragend', function() {
+            this.classList.remove('povlacim');
+        });
+
+        return el;
+    }
+
+    function dodajZadatak() {
+        var unos = document.getElementById('unosZadatak');
+        var tekst = unos.value.trim();
+        if (!tekst) { alert('Unesite naziv zadatka.'); return; }
+        var el = kreirajZadatak(tekst);
+        document.getElementById('todo').appendChild(el);
+        unos.value = '';
+        zatvoriModal('dodajModal');
+        azurirajBrojeve();
+        autoSnimi();
+    }
+
+    function azurirajBrojeve() {
+        var kolone = ['todo', 'progress', 'done'];
+        var IDovi = ['broji-todo', 'broji-progress', 'broji-done'];
+        for (var i = 0; i < kolone.length; i++) {
+            var n = document.getElementById(kolone[i]).querySelectorAll('.zadatak').length;
+            document.getElementById(IDovi[i]).textContent = n + ' zadatak' + (n === 1 ? '' : 'a');
+        }
+    }
+
+    function autoSnimi() {
+        var podaci = {};
+        var kolone = ['todo', 'progress', 'done'];
+        for (var i = 0; i < kolone.length; i++) {
+            podaci[kolone[i]] = [];
+            var zadaci = document.getElementById(kolone[i]).querySelectorAll('.zadatak');
+            for (var j = 0; j < zadaci.length; j++) {
+                var tekst = zadaci[j].childNodes[0].nodeValue || '';
+                podaci[kolone[i]].push({ id: zadaci[j].id, tekst: tekst.trim() });
+            }
+        }
+        try { localStorage.setItem('ipiKanbanBoard', JSON.stringify(podaci)); } catch(e) {}
+    }
+
+    function snimiPlocu() {
+        autoSnimi();
+        alert('Ploča je snimljena!');
+    }
+
+    function ucitajIzStorage() {
+        var saved = null;
+        try { saved = localStorage.getItem('ipiKanbanBoard'); } catch(e) {}
+        if (!saved) return;
+        try {
+            var podaci = JSON.parse(saved);
+            var kolone = ['todo', 'progress', 'done'];
+            for (var i = 0; i < kolone.length; i++) {
+                if (podaci[kolone[i]]) {
+                    for (var j = 0; j < podaci[kolone[i]].length; j++) {
+                        var item = podaci[kolone[i]][j];
+                        var el = kreirajZadatak(item.tekst, item.id);
+                        document.getElementById(kolone[i]).appendChild(el);
+                    }
+                }
+            }
+        } catch(e) {}
+    }
+
+    function prikaziDodajModal() {
+        document.getElementById('dodajModal').classList.add('otvoren');
+        document.getElementById('unosZadatak').value = '';
+        setTimeout(function() { document.getElementById('unosZadatak').focus(); }, 80);
+    }
+
+    function prikaziOcistiModal() {
+        document.getElementById('ocistiModal').classList.add('otvoren');
+    }
+
+    function otvoriMailModal() {
+        document.getElementById('mailModal').classList.add('otvoren');
+        document.getElementById('emailUnos').value = '';
+        setTimeout(function() { document.getElementById('emailUnos').focus(); }, 80);
+    }
+
+    function zatvoriModal(id) {
+        document.getElementById(id).classList.remove('otvoren');
+    }
+
+    function ocistiPlocu() {
+        var kolone = ['todo', 'progress', 'done'];
+        for (var i = 0; i < kolone.length; i++) {
+            document.getElementById(kolone[i]).innerHTML = '';
+        }
+        zatvoriModal('ocistiModal');
+        azurirajBrojeve();
+        try { localStorage.removeItem('ipiKanbanBoard'); } catch(e) {}
+    }
+
+    function snimiPDF() {
+        var w = window.open('', '_blank');
+        var info = [
+            { id: 'todo', naziv: 'TO DO' },
+            { id: 'progress', naziv: 'IN PROGRESS' },
+            { id: 'done', naziv: 'DONE' }
+        ];
+        var html = '<html><head><title>Kanban Board</title>';
+        html += '<style>body{font-family:Arial;padding:20px} h1{color:#1a3a6b} .kol{display:inline-block;width:30%;vertical-align:top;margin:0 1%} h3{color:#2563b0;margin-bottom:8px} ul{padding-left:18px} li{margin-bottom:6px;font-size:14px}</style>';
+        html += '</head><body><h1>IPI Akademija - Kanban Board</h1>';
+        html += '<p>Datum: ' + new Date().toLocaleDateString('bs') + '</p><br>';
+        for (var i = 0; i < info.length; i++) {
+            var zadaci = document.getElementById(info[i].id).querySelectorAll('.zadatak');
+            html += '<div class="kol"><h3>' + info[i].naziv + '</h3><ul>';
+            if (zadaci.length === 0) {
+                html += '<li><em>(nema zadataka)</em></li>';
+            } else {
+                for (var j = 0; j < zadaci.length; j++) {
+                    var t = zadaci[j].childNodes[0].nodeValue || '';
+                    html += '<li>' + t.trim() + '</li>';
+                }
+            }
+            html += '</ul></div>';
+        }
+        html += '</body></html>';
+        w.document.write(html);
+        w.document.close();
+        setTimeout(function() { w.print(); }, 600);
+    }
+
+    function posaljiMail() {
+        var email = document.getElementById('emailUnos').value.trim();
+        if (!email || email.indexOf('@') === -1) {
+            alert('Molimo unesite ispravnu e-mail adresu.');
+            return;
+        }
+        var sadrzaj = 'KANBAN PLOCA - ' + new Date().toLocaleDateString('bs') + '\n\n';
+        var info = [
+            { id: 'todo', naziv: 'TO DO' },
+            { id: 'progress', naziv: 'IN PROGRESS' },
+            { id: 'done', naziv: 'DONE' }
+        ];
+        for (var i = 0; i < info.length; i++) {
+            sadrzaj += '=== ' + info[i].naziv + ' ===\n';
+            var zadaci = document.getElementById(info[i].id).querySelectorAll('.zadatak');
+            if (zadaci.length === 0) {
+                sadrzaj += '(nema zadataka)\n';
+            } else {
+                for (var j = 0; j < zadaci.length; j++) {
+                    var t = zadaci[j].childNodes[0].nodeValue || '';
+                    sadrzaj += '- ' + t.trim() + '\n';
+                }
+            }
+            sadrzaj += '\n';
+        }
+        var predmet = encodeURIComponent('IPI Akademija - Kanban Board');
+        var tijelo = encodeURIComponent(sadrzaj + 'S postovanjem,\nIPI Akademija');
+        window.location.href = 'mailto:' + email + '?subject=' + predmet + '&body=' + tijelo;
+        zatvoriModal('mailModal');
+    }
+
+    // Zatvori modal klikom van
+    var modali = document.querySelectorAll('.modal-bg');
+    for (var m = 0; m < modali.length; m++) {
+        modali[m].addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('otvoren');
+        });
+    }
+
+    // Enter tipka u input polju
+    document.getElementById('unosZadatak').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') dodajZadatak();
+        if (e.key === 'Escape') zatvoriModal('dodajModal');
+    });
+
+    // Inicijalizacija
+    ucitajIzStorage();
+    azurirajBrojeve();
+</script>
+</body>
+</html>

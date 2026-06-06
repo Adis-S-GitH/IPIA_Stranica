@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija - Kontakt</title>
+    <link rel="stylesheet" href="css/izgled.css">
+</head>
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="slike/logo-ipi.png" alt="IPI Akademija">
+    </a>
+    <nav>
+        <ul>
+            <li><a href="index.html">O kursevima</a></li>
+            <li><a href="popis.html">Popis kurseva</a></li>
+            <li><a href="raspored.html">Raspored kurseva</a></li>
+                        <li>
+                <a href="StudentFunZone.html">Student Fun Zone &#9662;</a>
+                <ul>
+                    <li><a href="StudentFunZone.html#bingo">Bingo</a></li>
+                    <li><a href="StudentFunZone.html#kviz">Kviz</a></li>
+                    <li><a href="StudentFunZone.html#whiteboard">Interaktivni Whiteboard</a></li>
+                    <li><a href="StudentFunZone.html#visionboard">Visual Board</a></li>
+                    <li><a href="StudentFunZone.html#kanban">Kanban Board</a></li>
+                </ul>
+            </li>
+            <li><a href="kontakt.html" class="active">Kontakt</a></li>
+        </ul>
+    </nav>
+</header>
+
+<article>
+    <h2>Kontakt</h2>
+    <img src="slike/srce.jpg" alt="Srce - IPI Akademija">
+
+    <p>Do IPI-ja se može doći javnim gradskim prevozom ili taksijem.</p>
+
+    <p><strong>Naša adresa je:</strong></p>
+    <p>
+        Sveučilišni računski centar<br>
+        Kulina bana br. 2 (Skver)<br>
+        Tuzla, 75000<br>
+        Bosna i Hercegovina<br>
+        <a href="mailto:info@ipi-akademija.ba">info@ipi-akademija.ba</a>
+    </p>
+
+    <!-- Kontakt forma sa mailto metodom -->
+    <div class="contact-form">
+        <h3>📬 Pošaljite nam poruku</h3>
+        <div class="form-group">
+            <label for="ime">Ime i prezime *</label>
+            <input type="text" id="ime" name="ime" placeholder="Vaše ime i prezime" required>
+        </div>
+        <div class="form-group">
+            <label for="email">E-mail adresa *</label>
+            <input type="email" id="email" name="email" placeholder="vas@email.com" required>
+        </div>
+        <div class="form-group">
+            <label for="predmet">Predmet poruke *</label>
+            <input type="text" id="predmet" name="predmet" placeholder="O čemu se radi?" required>
+        </div>
+        <div class="form-group">
+            <label for="poruka">Poruka *</label>
+            <textarea id="poruka" name="poruka" placeholder="Napišite svoju poruku ovdje..." required></textarea>
+        </div>
+        <button class="btn-submit" onclick="posaljiFormu()">📤 Pošalji poruku</button>
+    </div>
+
+    <div class="action-buttons" style="margin-top: 28px;">
+        <button class="btn-pdf" onclick="stampajPDF()">📄 Snimi kao PDF</button>
+        <button class="btn-mail" onclick="otvoriMailModal()">✉️ Pošalji mailom</button>
+    </div>
+</article>
+
+<!-- Email Modal -->
+<div class="modal-overlay" id="mailModal">
+    <div class="modal-box">
+        <h3>📧 Pošalji sadržaj mailom</h3>
+        <p>Unesite e-mail adresu na koju želite poslati sadržaj ove stranice.</p>
+        <input type="email" id="emailInput" placeholder="vas@email.com">
+        <div class="modal-buttons">
+            <button class="btn-send" onclick="posaljiMail()">Pošalji</button>
+            <button class="btn-cancel" onclick="zatvoriMailModal()">Poništi</button>
+        </div>
+    </div>
+</div>
+
+<footer>&copy; Internacionalna poslovno-informaciona akademija Tuzla</footer>
+
+<script src="js/modal.js"></script>
+<script>
+function posaljiFormu() {
+    const ime = document.getElementById('ime').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const predmet = document.getElementById('predmet').value.trim();
+    const poruka = document.getElementById('poruka').value.trim();
+
+    if (!ime || !email || !predmet || !poruka) {
+        alert('Molimo popunite sva obavezna polja (*) prije slanja.');
+        return;
+    }
+    if (!email.includes('@')) {
+        alert('Molimo unesite ispravnu e-mail adresu.');
+        return;
+    }
+
+    const subject = encodeURIComponent('Kontakt forma: ' + predmet);
+    const body = encodeURIComponent(
+        'Ime i prezime: ' + ime + '\n' +
+        'E-mail: ' + email + '\n\n' +
+        'Poruka:\n' + poruka
+    );
+
+    window.location.href = 'mailto:info@ipi-akademija.ba?subject=' + subject + '&body=' + body;
+}
+</script>
+</body>
+</html>
